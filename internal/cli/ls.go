@@ -30,9 +30,11 @@ func (a *app) list(ctx context.Context, args []string, all, long bool) error {
 		return err
 	}
 	if len(args) == 1 {
-		if spaces, err = only(spaces, args[0]); err != nil {
+		s, err := workspace.FindSpace(spaces, args[0])
+		if err != nil {
 			return err
 		}
+		spaces = []*workspace.Space{s}
 	}
 	projects := 0
 	for _, s := range spaces {
@@ -62,18 +64,6 @@ func (a *app) list(ctx context.Context, args []string, all, long bool) error {
 			a.out.line("No projects yet. Create one: qwe new <name>")
 		}
 	})
-}
-
-func only(spaces []*workspace.Space, name string) ([]*workspace.Space, error) {
-	name = strings.TrimSuffix(name, "/")
-	for _, s := range spaces {
-		if s.Name == name {
-			return []*workspace.Space{s}, nil
-		}
-	}
-	return nil, &workspace.Error{
-		Kind: workspace.ErrNotFound, Msg: fmt.Sprintf("no space is named %q", name), Hint: "See your spaces: qwe space ls",
-	}
 }
 
 func activeOnly(projects []workspace.Project) []workspace.Project {
