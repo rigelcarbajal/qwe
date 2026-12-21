@@ -1,62 +1,144 @@
 # qwe
 
-Organize your project folders: create them, find them, jump to them, archive them and bring them back.
+Your projects, one command away.
 
-One executable for macOS and Linux, with no dependencies, accounts or background services.
-
-## Install
-
-There is no published release yet. With Go 1.27 or later, from this folder:
-
-```sh
-mkdir -p ~/.local/bin
-go build -o ~/.local/bin/qwe .
-qwe setup
-```
-
-`~/.local/bin` must be in your `PATH`. `qwe setup` adds a small function to bash, zsh or fish, because a program cannot change the folder of the shell that runs it.
-
-## Use
+`qwe` keeps your project folders in order. Find them, jump to them, put away the ones you're not using, and bring them back when you need them. It's one small program for macOS and Linux, with no accounts and nothing running in the background.
 
 ```console
-$ qwe space add ~/work --all     # track everything already in ~/work
 $ qwe ls
 work  ~/work  default
    1  api
    2  billing
 
-$ qwe go api                     # jump to it; without a name, pick from a list
-$ qwe new blog                   # create a project
-$ qwe archive billing            # compress, verify and hide it
-$ qwe restore billing            # bring it back intact
+personal  ~/personal
+   3  homelab
+
+$ qwe go homelab
+~/personal/homelab $
 ```
 
-Name a project by name, number or `space/name`. Run `qwe help` for every command.
+## Install
 
-## Move to another computer
+There's no published release yet, so build it with Go 1.27 or later. From this folder:
 
 ```sh
-qwe export --all -o /path/to/usb     # on the old one
-qwe import qwe-export-<date>.tar.gz  # on the new one
+mkdir -p ~/.local/bin
+go build -o ~/.local/bin/qwe .
+~/.local/bin/qwe setup
 ```
 
-The file is not encrypted. An import leaves out symlinks that point outside their project, such as the ones in a Python `.venv`, and names each one.
+Make sure `~/.local/bin` is in your `PATH`, then open a new terminal. `setup` connects qwe to bash, zsh or fish so that `qwe go` can change folders.
+
+## Two ideas to know
+
+- A **space** is a folder that holds projects, like `~/work`.
+- A **project** is a folder inside a space. Each one gets a number that stays the same when you move, rename or archive it.
+
+Call a project by name (`api`), number (`1`) or space and name (`work/api`). A space ends in a slash: `work/`.
+
+## Examples
+
+**Start with the folders you already have**
+
+```sh
+qwe space add ~/work --all       # track every folder in ~/work
+qwe space add ~/personal         # add a space, track nothing yet
+qwe space default personal       # new projects go here
+```
+
+**Find and open**
+
+```sh
+qwe ls                           # active projects
+qwe ls -a -l                     # also archived ones, with sizes and dates
+qwe go api                       # jump to a project
+qwe go                           # pick one from a list
+```
+
+**Create or add**
+
+```sh
+qwe new blog                     # in the current space, or the default one
+qwe new work/shop                # in a specific space
+qwe add ~/Downloads/app work/    # move a folder into a space
+qwe add ./site work/ --copy      # copy it and keep the original
+```
+
+**Move or rename**
+
+```sh
+qwe mv api backend               # rename
+qwe mv backend personal/         # move to another space
+```
+
+**Put away and bring back**
+
+```sh
+qwe archive billing              # compress and hide
+qwe restore billing              # bring it back
+qwe restore billing --as old     # or bring it back under another name
+```
+
+**Move to another computer**
+
+```sh
+qwe export --all -o /path/to/usb           # on the old one
+qwe import qwe-export-2026-12-21.tar.gz    # on the new one
+```
+
+You can also export just a part, or import an ordinary archive:
+
+```sh
+qwe export work/ blog -o . --slim    # leave out folders like node_modules
+qwe import app.zip work/             # a .zip or .tar.gz of one project
+```
+
+Exports are not encrypted, so take care if your projects hold secrets. Imports leave out symlinks that point outside their project, and tell you which ones.
+
+**Stop tracking or delete**
+
+```sh
+qwe untrack blog                 # the folder stays
+qwe space untrack work           # everything in the space stays
+qwe rm billing                   # delete an archived project forever
+```
+
+**Check and get help**
+
+```sh
+qwe doctor                       # find problems and offer to fix them
+qwe help archive                 # help for any command
+```
+
+Not sure what a command will do? Add `--dry-run` to see it first.
+
+## Your files are safe
+
+- qwe deletes an original only after comparing its copy or archive with it, byte by byte.
+- It never overwrites a project.
+- Only `qwe rm` deletes a project, and only an archived one.
+- Archives are ordinary `.tar.gz` files that open without qwe. They keep permissions, dates and symlinks, but not owners, extended attributes or hard links.
+
+## Scripts and AI agents
+
+Every command accepts `--json`. An [agent skill](skills/qwe/SKILL.md) comes built in, and `qwe setup` offers to install it for the agents it finds.
+
+```sh
+qwe ls --json
+qwe archive api --dry-run --json
+```
 
 ## Uninstall
 
 ```sh
-qwe uninstall --dry-run   # see what it removes
-qwe uninstall
+qwe uninstall --dry-run          # see what goes
+qwe uninstall                    # your projects and archives stay
 ```
 
-Projects and archives stay. Archives are ordinary `.tar.gz` files that open without qwe.
+## Contributing
 
-## Your data
+Start with [AGENTS.md](AGENTS.md) for the workflow. The [design doc](docs/design-doc.md) covers what qwe does, and [DESIGN.md](DESIGN.md) how it looks and speaks.
 
-- An original is deleted only after its copy or archive has been compared with it, byte by byte.
-- Nothing is ever overwritten. Only `qwe rm` destroys a project, and only an archived one.
-- Archives keep files, permissions, dates and symlinks. They do not keep owners, extended attributes or hard links between files.
+## License
 
-## Development
-
-See [AGENTS.md](AGENTS.md) for the workflow, [docs/design-doc.md](docs/design-doc.md) for what qwe does and [DESIGN.md](DESIGN.md) for how it looks.
+[Apache 2.0](LICENSE), by [Rigel Carbajal](mailto:dev@rigelcarbajal.com). Use it, change it and share it. If you distribute a fork, keep the credit in [NOTICE](NOTICE).
