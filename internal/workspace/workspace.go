@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // Workspace is every space of one user.

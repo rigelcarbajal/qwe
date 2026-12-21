@@ -4,7 +4,7 @@ import (
 	"context"
 	"flag"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 func spaceAddCmd() command {

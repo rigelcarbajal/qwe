@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"qwe/internal/archive"
-	"qwe/internal/store"
-	"qwe/internal/transfer"
+	"github.com/rigelcarbajal/qwe/internal/archive"
+	"github.com/rigelcarbajal/qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/transfer"
 )
 
 // Packed is the result of Archive.

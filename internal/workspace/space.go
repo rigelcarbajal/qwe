@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // Skipped is something an operation left alone, and why.

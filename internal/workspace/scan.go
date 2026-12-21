@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // scan reads the markers directly inside a space. Symlinks are ignored.

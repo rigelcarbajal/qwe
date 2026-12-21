@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 func rmCmd() command {

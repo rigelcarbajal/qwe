@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"qwe/internal/store"
-	"qwe/internal/transfer"
+	"github.com/rigelcarbajal/qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/transfer"
 )
 
 // Added is the result of Add.

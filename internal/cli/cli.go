@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 // Exit codes, as documented in docs/design-doc.md.

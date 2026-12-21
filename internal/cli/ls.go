@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 func lsCmd() command {

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 const (

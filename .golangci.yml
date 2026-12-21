@@ -31,6 +31,6 @@ formatters:
     - goimports
   settings:
     gofumpt:
-      module-path: qwe
+      module-path: github.com/rigelcarbajal/qwe
     goimports:
-      local-prefixes: [qwe]
+      local-prefixes: [github.com/rigelcarbajal/qwe]

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"qwe/internal/archive"
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/archive"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 const (

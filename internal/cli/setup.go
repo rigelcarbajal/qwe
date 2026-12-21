@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"strings"
 
-	"qwe/internal/integrate"
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/integrate"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 func setupCmd() command {

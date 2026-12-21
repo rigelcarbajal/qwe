@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"qwe/internal/store"
-	"qwe/internal/transfer"
+	"github.com/rigelcarbajal/qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/transfer"
 )
 
 // Problem is something Diagnose found.
