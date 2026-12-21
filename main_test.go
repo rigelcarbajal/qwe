@@ -50,6 +50,8 @@ func newSandbox(t *testing.T) *sandbox {
 		})
 	})
 	return &sandbox{t: t, home: home, env: []string{
+		// Shells set PWD. On macOS it matters: the temporary folder is behind a symlink.
+		"PWD=" + home,
 		"QWE_TEST_RUN=1", "GORACE=atexit_sleep_ms=0", "HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"),
 		"PATH=" + os.Getenv("PATH"), "SHELL=/bin/bash", "TZ=UTC",
 	}}
