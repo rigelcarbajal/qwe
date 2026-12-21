@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // Skipped is something an operation left alone, and why.
@@ -57,7 +57,7 @@ func (w *Workspace) AddSpace(ctx context.Context, folder, name string, all bool)
 // registered returns the space at path, or nil.
 func (st *state) registered(path string) *Space {
 	for _, s := range st.spaces {
-		if resolve(s.Path) == resolve(path) {
+		if samePath(resolve(s.Path), resolve(path)) {
 			return s
 		}
 	}

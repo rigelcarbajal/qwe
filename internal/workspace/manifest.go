@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"qwe/internal/archive"
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/archive"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 const (
@@ -82,10 +82,7 @@ func (m *manifest) entries() (map[string]bool, error) {
 }
 
 func (w *Workspace) homeRelative(dir string) string {
-	rel, err := filepath.Rel(resolve(w.Home), resolve(dir))
-	if err != nil || !filepath.IsLocal(rel) {
-		return ""
-	}
+	rel, _ := relative(w.Home, dir)
 	return filepath.ToSlash(rel)
 }
 

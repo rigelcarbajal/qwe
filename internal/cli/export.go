@@ -5,7 +5,7 @@ import (
 	"flag"
 	"math"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 func exportCmd() command {

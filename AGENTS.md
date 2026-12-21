@@ -26,7 +26,9 @@ All must pass before every commit:
 go mod tidy -diff && golangci-lint run && go test -race ./... && go build ./...
 ```
 
-Before a release, also run `govulncheck ./...`.
+CI runs the tests on Linux and macOS, plus `shellcheck install.sh` and `govulncheck ./...`.
+
+To release, push a `vX.Y.Z` tag on `main`. The workflow checks, builds, publishes and then installs the release on every platform.
 
 ## Stack
 
@@ -49,8 +51,11 @@ internal/
   transfer/          move and copy, within a disk or across disks
   integrate/         shell function and agent skill files
 skills/qwe/SKILL.md
+install.sh           downloads, verifies and installs the latest release
+.github/workflows/   ci.yml checks every branch; release.yml publishes v* tags
 main_test.go         end-to-end tests: they run the real program
-terminal_linux_test.go  the same, inside a pseudo-terminal
+terminal_test.go     the same, inside a pseudo-terminal
+install_test.go      runs install.sh against a fake release
 ```
 
 - Dependencies go one way: `cli` → `workspace` → `store`, `archive`, `transfer`. The last three do not import each other. `integrate` is used only by `cli` and imports only `store`.

@@ -9,7 +9,7 @@ import (
 	"runtime/debug"
 	"syscall"
 
-	"qwe/internal/cli"
+	"github.com/rigelcarbajal/qwe/internal/cli"
 )
 
 //go:embed skills/qwe/SKILL.md

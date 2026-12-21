@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"errors"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -55,7 +56,7 @@ func (st *state) matcher(ref string) (func(Project) bool, error) {
 	}
 	space, name, ok := strings.Cut(ref, "/")
 	if !ok {
-		return func(p Project) bool { return p.Name == ref }, nil
+		return func(p Project) bool { return p.named(ref) }, nil
 	}
 	if name == "" {
 		return nil, fail(ErrUsage, "", "%s is a space, not a project", ref)
@@ -64,7 +65,11 @@ func (st *state) matcher(ref string) (func(Project) bool, error) {
 	if err != nil {
 		return nil, err
 	}
-	return func(p Project) bool { return p.Space == s.Name && p.Name == name }, nil
+	return func(p Project) bool { return p.Space == s.Name && p.named(name) }, nil
+}
+
+func (p Project) named(name string) bool {
+	return p.Name == name || p.State == Active && sameName(p.Path, name)
 }
 
 func one(ref string, found []Project) (Project, error) {
@@ -111,11 +116,18 @@ func (w *Workspace) Locate(ref string) (string, error) {
 	return p.Path, err
 }
 
-// space finds a registered space by name, with or without the trailing slash.
-func (st *state) space(name string) (*Space, error) {
+func (st *state) space(name string) (*Space, error) { return FindSpace(st.spaces, name) }
+
+// FindSpace finds a space by name, with or without the trailing slash.
+func FindSpace(spaces []*Space, name string) (*Space, error) {
 	name = strings.TrimSuffix(name, "/")
-	for _, s := range st.spaces {
+	for _, s := range spaces {
 		if s.Name == name {
+			return s, nil
+		}
+	}
+	for _, s := range spaces {
+		if s.Name == filepath.Base(s.Path) && sameName(s.Path, name) {
 			return s, nil
 		}
 	}

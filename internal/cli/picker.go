@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 const pickerRows = 10

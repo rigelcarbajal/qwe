@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"qwe/internal/store"
-	"qwe/internal/transfer"
+	"github.com/rigelcarbajal/qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/transfer"
 )
 
 // stagePrefix names the hidden folders where work happens before it is

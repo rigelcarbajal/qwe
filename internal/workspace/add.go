@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"qwe/internal/store"
-	"qwe/internal/transfer"
+	"github.com/rigelcarbajal/qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/transfer"
 )
 
 // Added is the result of Add.
@@ -113,7 +113,7 @@ func (w *Workspace) source(folder string) (string, error) {
 // holding returns the space that has path directly inside, or nil.
 func (st *state) holding(path string) *Space {
 	for _, s := range st.spaces {
-		if s.Available && resolve(s.Path) == filepath.Dir(path) {
+		if s.Available && samePath(resolve(s.Path), filepath.Dir(path)) {
 			return s
 		}
 	}

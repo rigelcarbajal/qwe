@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"qwe/internal/archive"
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/archive"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // ExportOptions says what to export and where.

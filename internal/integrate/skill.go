@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // SkillFiles returns where the skill goes for each agent the user has.

@@ -4,7 +4,7 @@ import (
 	"flag"
 	"strings"
 
-	"qwe/internal/workspace"
+	"github.com/rigelcarbajal/qwe/internal/workspace"
 )
 
 const wordmark = "  __ ___ __ _____\n / _` \\ V  V / -_)\n \\__, |\\_/\\_/\\___|"

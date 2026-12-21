@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // Workspace is every space of one user.
@@ -162,10 +162,44 @@ func resolve(path string) string {
 	return path
 }
 
-// within reports whether path is dir or is inside it.
+// samePath asks the disk, because some ignore letter case or how accents are
+// encoded. Both paths must be resolved.
+func samePath(a, b string) bool {
+	if a == b {
+		return true
+	}
+	first, err := os.Lstat(a)
+	if err != nil {
+		return false
+	}
+	second, err := os.Lstat(b)
+	return err == nil && os.SameFile(first, second)
+}
+
+// relative returns the path from dir to path, if path is dir or is inside it.
+func relative(dir, path string) (string, bool) {
+	dir, path = resolve(dir), resolve(path)
+	for rel := "."; ; {
+		if samePath(dir, path) {
+			return rel, true
+		}
+		parent := filepath.Dir(path)
+		if parent == path {
+			return "", false
+		}
+		rel, path = filepath.Join(filepath.Base(path), rel), parent
+	}
+}
+
 func within(dir, path string) bool {
-	rel, err := filepath.Rel(resolve(dir), resolve(path))
-	return err == nil && filepath.IsLocal(rel)
+	_, ok := relative(dir, path)
+	return ok
+}
+
+// sameName reports whether name leads to the file or folder at path, by the
+// rules of its disk.
+func sameName(path, name string) bool {
+	return filepath.Base(name) == name && samePath(filepath.Join(filepath.Dir(path), name), path)
 }
 
 func exists(path string) bool {

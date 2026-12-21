@@ -5,7 +5,7 @@ import (
 	"errors"
 	"os"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // Created is the result of New.

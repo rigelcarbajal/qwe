@@ -55,7 +55,7 @@ If a name matches more than one project, the command stops and lists the matches
 ## Quick start
 
 ```console
-$ curl -fsSL <install-url> | sh      # or: brew install <owner>/tap/qwe
+$ curl -fsSL https://raw.githubusercontent.com/rigelcarbajal/qwe/main/install.sh | sh
 $ qwe setup                          # once
 $ qwe space add ~/work --all         # track everything already in ~/work
 
@@ -171,7 +171,7 @@ With `--copy`, the source may also be a tracked project. The copy becomes a sepa
 
 ```console
 old$ qwe export --all -o /Volumes/usb     # 1. creates qwe-export-2026-12-21.tar.gz
-new$ curl -fsSL <install-url> | sh        # 2. install
+new$ curl -fsSL https://raw.githubusercontent.com/rigelcarbajal/qwe/main/install.sh | sh    # 2. install
 new$ qwe import /Volumes/usb/qwe-export-2026-12-21.tar.gz    # 3. everything is back
 ```
 
@@ -289,4 +289,4 @@ The project must include `skills/qwe/SKILL.md`, in the open [Agent Skills](https
 
 ## Open questions
 
-- Where will the repository and the install script be hosted?
+- Will qwe also be published as a Homebrew tap?

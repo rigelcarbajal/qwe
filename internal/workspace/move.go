@@ -3,7 +3,7 @@ package workspace
 import (
 	"context"
 
-	"qwe/internal/store"
+	"github.com/rigelcarbajal/qwe/internal/store"
 )
 
 // Moved is the result of Move.

@@ -50,6 +50,8 @@ func newSandbox(t *testing.T) *sandbox {
 		})
 	})
 	return &sandbox{t: t, home: home, env: []string{
+		// Shells set PWD. On macOS it matters: the temporary folder is behind a symlink.
+		"PWD=" + home,
 		"QWE_TEST_RUN=1", "GORACE=atexit_sleep_ms=0", "HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"),
 		"PATH=" + os.Getenv("PATH"), "SHELL=/bin/bash", "TZ=UTC",
 	}}
@@ -438,6 +440,62 @@ func TestAcrossDisks(t *testing.T) {
 	if left, err := os.ReadDir(filepath.Join(other, "disk")); err != nil || len(left) > 0 {
 		t.Errorf("left on the other disk: %v, %v", left, err)
 	}
+}
+
+// sameOnDisk skips the test on disks that keep the two names apart, as most
+// Linux disks do.
+func (s *sandbox) sameOnDisk(name, other string) {
+	s.t.Helper()
+	s.write(map[string]string{"probe/" + name: ""})
+	if _, err := os.Stat(s.path("probe/" + other)); err != nil {
+		s.t.Skipf("this disk keeps %q and %q apart", name, other)
+	}
+}
+
+func TestLetterCase(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t)
+	s.sameOnDisk("a", "A")
+	s.write(map[string]string{"work/api/x": "", "work/loose/x": ""})
+	s.ok("space", "add", "personal")
+	s.ok("space", "add", "work")
+	s.ok("space", "add", "WORK", "--all")
+	s.wantProjects(map[int]string{1: "work/api active", 2: "work/loose active"})
+	s.fails(5, "nested", "space", "add", "WORK/api")
+	s.ok("new", "work/web")
+	for _, ref := range []string{"API", "WORK/api", "1"} {
+		if got := s.ok("go", ref); got != s.path("work/api")+"\n" {
+			t.Errorf("go %s = %q", ref, got)
+		}
+	}
+	s.ok("ls", "WORK")
+	cmd := s.command("new", "here")
+	cmd.Dir = s.path("WORK")
+	cmd.Env = slices.Concat(s.env, []string{"PWD=" + cmd.Dir})
+	if out := s.finish(cmd); out.code != 0 {
+		t.Fatalf("new = %+v", out)
+	}
+	s.ok("mv", "api", "Api")
+	s.wantProjects(map[int]string{1: "work/Api active", 2: "work/loose active", 3: "work/web active", 4: "work/here active"})
+}
+
+func TestAccents(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t)
+	const typed, stored = "dise\u00f1o", "disen\u0303o"
+	s.sameOnDisk(stored, typed)
+	s.write(map[string]string{"work/" + stored + "/x": "", stored + "/web/x": ""})
+	s.ok("space", "add", "work", "--all")
+	s.ok("space", "add", stored, "--all")
+	if got := s.ok("go", typed); got != s.path("work/"+stored)+"\n" {
+		t.Errorf("go = %q", got)
+	}
+	s.ok("go", "work/"+typed)
+	s.ok("go", typed+"/web")
+	s.ok("ls", typed)
+	s.fails(5, "already exists", "new", "work/"+typed)
+	s.ok("archive", typed)
+	s.ok("restore", "1")
 }
 
 func TestNameConflicts(t *testing.T) {
