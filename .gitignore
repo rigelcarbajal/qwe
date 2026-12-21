@@ -1,0 +1,16 @@
+/qwe
+/dist/
+/.qwe
+.env
+
+# Coverage and profiles
+coverage.*
+*.out
+*.prof
+*.test
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
