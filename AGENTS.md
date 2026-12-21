@@ -54,7 +54,7 @@ skills/qwe/SKILL.md
 install.sh           downloads, verifies and installs the latest release
 .github/workflows/   ci.yml checks every branch; release.yml publishes v* tags
 main_test.go         end-to-end tests: they run the real program
-terminal_linux_test.go  the same, inside a pseudo-terminal
+terminal_test.go     the same, inside a pseudo-terminal
 install_test.go      runs install.sh against a fake release
 ```
 
