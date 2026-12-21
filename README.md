@@ -19,15 +19,14 @@ $ qwe go homelab
 
 ## Install
 
-There's no published release yet, so build it with Go 1.27 or later. From this folder:
-
 ```sh
-mkdir -p ~/.local/bin
-go build -o ~/.local/bin/qwe .
-~/.local/bin/qwe setup
+curl -fsSL https://raw.githubusercontent.com/rigelcarbajal/qwe/main/install.sh | sh
+qwe setup
 ```
 
-Make sure `~/.local/bin` is in your `PATH`, then open a new terminal. `setup` connects qwe to bash, zsh or fish so that `qwe go` can change folders.
+The [installer](install.sh) checks the download and puts qwe in `~/.local/bin`. If that folder isn't in your `PATH`, it tells you how to add it. `setup` connects qwe to bash, zsh or fish so that `qwe go` can change folders. Open a new terminal and you're ready.
+
+To update, run both lines again. With Go 1.27 or later, you can also use `go install github.com/rigelcarbajal/qwe@latest`.
 
 ## Two ideas to know
 
