@@ -236,7 +236,7 @@ qwe never overwrites a project.
 ## How it works
 
 ```text
-~/.config/qwe/config.toml         registered spaces, default, last number used
+~/.config/qwe/config.json         registered spaces, default, last number used
 ~/work/api/.qwe                   project ID, number, creation date
 ~/work/.qwe-archive/<id>.tar.gz   archived project
 ~/work/.qwe-archive/<id>.json     its name, number, dates and checksum

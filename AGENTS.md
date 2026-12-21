@@ -30,14 +30,12 @@ Before a release, also run `govulncheck ./...`.
 
 ## Stack
 
-Go 1.27, golangci-lint v2, GoReleaser. Dependencies:
+Go 1.27 and golangci-lint v2. Standard library only: ask before adding a dependency.
 
-- `github.com/spf13/cobra`: commands and flags
-- `github.com/pelletier/go-toml/v2`: config and markers
-- `charm.land/bubbletea/v2`: the `go` picker only
-- `github.com/rogpeppe/go-internal/testscript`: CLI tests
-
-Use the standard library for the rest: `archive/tar`, `archive/zip`, `compress/gzip`, `crypto/rand.Text` for IDs, `os.Root` for contained file access. Ask before adding a dependency.
+- `flag` for commands, `encoding/json/v2` for config, markers and metadata
+- `archive/tar`, `archive/zip`, `compress/gzip`, `crypto/rand.Text` for IDs
+- `os.Root` for contained file access, `syscall.Flock` for locking
+- `stty` for the picker's raw mode: it works on every macOS and Linux
 
 ## Layout
 
@@ -49,12 +47,14 @@ internal/
   store/             config, markers, archive metadata, locking
   archive/           compress, extract, verify
   transfer/          move and copy, within a disk or across disks
+  integrate/         shell function and agent skill files
 skills/qwe/SKILL.md
-testdata/script/     end-to-end tests
+main_test.go         end-to-end tests: they run the real program
+terminal_linux_test.go  the same, inside a pseudo-terminal
 ```
 
-- Dependencies go one way: `cli` → `workspace` → `store`, `archive`, `transfer`. The last three do not import each other.
-- Only `cli` prints, prompts or imports Cobra. One file per command: parse, call `workspace`, print.
+- Dependencies go one way: `cli` → `workspace` → `store`, `archive`, `transfer`. The last three do not import each other. `integrate` is used only by `cli` and imports only `store`.
+- Only `cli` prints, prompts or parses flags. One file per command: parse, call `workspace`, print.
 - No `utils`, `helpers` or `common` packages.
 
 ## Code style
@@ -93,7 +93,7 @@ No exceptions:
 ## Tests
 
 - Every behavior change has a test. Every bug fix starts with a failing one.
-- Use `testscript` for commands and table-driven tests for rules.
+- Use `main_test.go` for commands and table-driven tests for rules.
 - Cover failures: name conflicts, interruption, full disk, corrupt archives, malicious paths.
 - Point `HOME` and `XDG_CONFIG_HOME` inside `t.TempDir()`. Never touch the real home folder or the network.
 - Never weaken, skip or delete a test to make it pass.
