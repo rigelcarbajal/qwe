@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Go reads the version from the git tag.
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir dist
+          for target in darwin/amd64 darwin/arm64 linux/arm64 linux/amd64; do
+            GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags='-s -w' -o dist/qwe .
+            tar -czf "dist/qwe_${target%/*}_${target#*/}.tar.gz" LICENSE NOTICE -C dist qwe
+          done
+          [ "$(dist/qwe --version)" = "qwe $GITHUB_REF_NAME" ]
+          cd dist
+          sha256sum -- *.tar.gz > checksums.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*.tar.gz dist/checksums.txt
+
+  # Installs the published release the way a user does.
+  install:
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: ubuntu-24.04-arm
+          - os: macos-latest
+          - os: macos-15-intel
+          - os: ubuntu-latest
+            image: alpine:latest
+            prepare: apk add -q curl
+          - os: ubuntu-latest
+            image: debian:stable-slim
+            prepare: apt-get update -q && apt-get install -qy curl
+          - os: ubuntu-latest
+            image: fedora:latest
+          - os: ubuntu-latest
+            image: archlinux:latest
+    name: install (${{ matrix.image || matrix.os }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: sh -eu {0}
+    steps:
+      - if: matrix.prepare
+        run: ${{ matrix.prepare }}
+      - name: Install, use and uninstall
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/install.sh" | sh
+          export PATH="$HOME/.local/bin:$PATH" SHELL=/bin/bash
+          [ "$(qwe --version)" = "qwe $GITHUB_REF_NAME" ]
+          qwe setup --yes
+          qwe new demo
+          echo hello > "$(qwe go demo)/file"
+          qwe archive demo
+          qwe restore demo
+          [ "$(cat "$(qwe go demo)/file")" = hello ]
+          qwe uninstall --yes
+          [ ! -e "$HOME/.local/bin/qwe" ]
+          [ -e "$HOME/projects/demo/file" ]
