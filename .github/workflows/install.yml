@@ -1,0 +1,57 @@
+# Installs the latest release the way a user does.
+name: Install
+
+on:
+  push:
+    branches: ["**"]
+    paths: [install.sh, .github/workflows/install.yml]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: ubuntu-24.04-arm
+          - os: macos-latest
+          - os: macos-15-intel
+          - os: ubuntu-latest
+            image: alpine:latest
+            prepare: apk add -q curl
+          - os: ubuntu-latest
+            image: debian:stable-slim
+            prepare: apt-get update -q && apt-get install -qy curl
+          - os: ubuntu-latest
+            image: fedora:latest
+          - os: ubuntu-latest
+            image: archlinux:latest
+    name: install (${{ matrix.image || matrix.os }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: sh -eu {0}
+    steps:
+      - if: matrix.prepare
+        run: ${{ matrix.prepare }}
+      - name: Install, use and uninstall
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/install.sh" | sh
+          export PATH="$HOME/.local/bin:$PATH" SHELL=/bin/bash
+          qwe --version
+          [ "$GITHUB_REF_TYPE" != tag ] || [ "$(qwe --version)" = "qwe $GITHUB_REF_NAME" ]
+          qwe setup --yes
+          qwe new demo
+          echo hello > "$(qwe go demo)/file"
+          qwe archive demo
+          qwe restore demo
+          [ "$(cat "$(qwe go demo)/file")" = hello ]
+          qwe uninstall --yes
+          [ ! -e "$HOME/.local/bin/qwe" ]
+          [ -e "$HOME/projects/demo/file" ]

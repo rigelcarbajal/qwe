@@ -43,48 +43,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*.tar.gz dist/checksums.txt
 
-  # Installs the published release the way a user does.
   install:
     needs: publish
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-          - os: ubuntu-24.04-arm
-          - os: macos-latest
-          - os: macos-15-intel
-          - os: ubuntu-latest
-            image: alpine:latest
-            prepare: apk add -q curl
-          - os: ubuntu-latest
-            image: debian:stable-slim
-            prepare: apt-get update -q && apt-get install -qy curl
-          - os: ubuntu-latest
-            image: fedora:latest
-          - os: ubuntu-latest
-            image: archlinux:latest
-    name: install (${{ matrix.image || matrix.os }})
-    runs-on: ${{ matrix.os }}
-    container: ${{ matrix.image }}
-    timeout-minutes: 10
-    defaults:
-      run:
-        shell: sh -eu {0}
-    steps:
-      - if: matrix.prepare
-        run: ${{ matrix.prepare }}
-      - name: Install, use and uninstall
-        run: |
-          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/install.sh" | sh
-          export PATH="$HOME/.local/bin:$PATH" SHELL=/bin/bash
-          [ "$(qwe --version)" = "qwe $GITHUB_REF_NAME" ]
-          qwe setup --yes
-          qwe new demo
-          echo hello > "$(qwe go demo)/file"
-          qwe archive demo
-          qwe restore demo
-          [ "$(cat "$(qwe go demo)/file")" = hello ]
-          qwe uninstall --yes
-          [ ! -e "$HOME/.local/bin/qwe" ]
-          [ -e "$HOME/projects/demo/file" ]
+    uses: ./.github/workflows/install.yml

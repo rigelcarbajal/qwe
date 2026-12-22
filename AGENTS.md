@@ -52,7 +52,8 @@ internal/
   integrate/         shell function and agent skill files
 skills/qwe/SKILL.md
 install.sh           downloads, verifies and installs the latest release
-.github/workflows/   ci.yml checks every branch; release.yml publishes v* tags
+.github/workflows/   ci.yml checks every branch; release.yml publishes v* tags;
+                     install.yml installs the latest release on every platform
 main_test.go         end-to-end tests: they run the real program
 terminal_test.go     the same, inside a pseudo-terminal
 install_test.go      runs install.sh against a fake release
