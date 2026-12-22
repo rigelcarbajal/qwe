@@ -23,9 +23,11 @@ sha256() {
 }
 
 path_help() {
+  shell=${SHELL:-}
+  shell=${shell##*/}
   echo "The folder ~/.local/bin is not in your PATH. Run this, then open a new terminal:"
   # shellcheck disable=SC2016 # The user's shell expands $HOME and $PATH.
-  case ${SHELL##*/} in
+  case $shell in
     fish) echo '  fish_add_path ~/.local/bin' ;;
     zsh) echo '  echo '\''export PATH="$HOME/.local/bin:$PATH"'\'' >> ~/.zshrc' ;;
     *)

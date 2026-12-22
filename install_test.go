@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -83,6 +84,8 @@ func TestInstallScript(t *testing.T) {
 			defer script.Close()
 			cmd := exec.CommandContext(t.Context(), "sh")
 			cmd.Dir, cmd.Stdin = s.home, script
+			// Containers and cron do not set SHELL.
+			s.env = slices.DeleteFunc(s.env, func(v string) bool { return strings.HasPrefix(v, "SHELL=") })
 			s.env = append(s.env, "PATH="+path, "RELEASE="+s.path("release"), "SYSTEM="+test.system, "MACHINE="+test.machine)
 			cmd.Env = s.env
 			out := s.finish(cmd)
